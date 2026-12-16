@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Sukoon – Sleep Planner</title>
-<meta name="claude:search" content="Sukoon is a calm, dark-blue night-themed sleep planner. Enter the time you are going to sleep and it shows the best wake-up time for 8 hours of sleep, plus easier wake-up times at the end of 90-minute sleep cycles, with short coaching tips. Looks like a polished mobile app.">
+<meta name="claude:search" content="Sukoon is a calm, dark-blue night-themed sleep planner. Enter the time you are going to sleep and it shows the best wake-up time for 7.5 hours of sleep, plus easier wake-up times at the end of 90-minute sleep cycles, with short coaching tips. Looks like a polished mobile app.">
 <style>
 :root{--ink:#e9eefc;--mute:#8e9bc4;--gold:#e8c987;--line:rgba(160,180,255,.14);--card:rgba(255,255,255,.045)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -104,7 +104,7 @@ details p{font-size:14px;line-height:1.6;color:#c0cbee;margin:10px 0 0}
   <div class="hero">
     <p class="lbl" id="hl">Wake up at</p>
     <div class="t" id="w8">--</div>
-    <p id="hs">for a full 8 hours of sleep</p>
+    <p id="hs">for a full 7.5 hours of sleep</p>
     <p class="ex" id="ex"></p>
   </div>
 
@@ -118,7 +118,7 @@ details p{font-size:14px;line-height:1.6;color:#c0cbee;margin:10px 0 0}
   <details>
     <summary>How sleep cycles work</summary>
     <p>Your night is made of cycles of about 90 minutes: light sleep, deep sleep, then dreaming (REM). If your alarm lands at the end of a cycle, you come up from light sleep and wake easier. If it lands in the middle of deep sleep, you feel heavy and foggy, even with enough hours.</p>
-    <p>Five cycles is 7.5 hours and six is 9 hours. Aim for 8 hours when you can, but if the time is close to a cycle end, take the cycle time. Try to keep your wake-up time steady every day, because a steady wake-up time is what makes waking for Fajr possible.</p>
+    <p>Five cycles is 7.5 hours and six is 9 hours. Aim for 7.5 hours when you can, which is exactly five cycles. If the time is close to a cycle end, take the cycle time. Try to keep your wake-up time steady every day, because a steady wake-up time is what makes waking for Fajr possible.</p>
   </details>
 
   <p class="foot">A guide for healthy adults, not medical advice.</p>
@@ -188,17 +188,17 @@ function render(){
   var bed=getBed();
   $('fm').classList.toggle('on',fm);$('fm').setAttribute('aria-pressed',fm);
   if(fm){renderFajr(bed);return}
-  $('hl').textContent='Wake up at';$('hs').textContent='for a full 8 hours of sleep';$('cl').textContent='Or wake at the end of a cycle';$('ex').textContent='';
-  var w=parts(bed+480);
+  $('hl').textContent='Wake up at';$('hs').textContent='for a full 7.5 hours of sleep';$('cl').textContent='Or wake at the end of a cycle';$('ex').textContent='';
+  var w=parts(bed+450);
   $('w8').innerHTML=w.t+'<span>'+w.ap+'</span>';
-  var w8=((bed+480)%1440+1440)%1440,tip;
+  var w8=((bed+450)%1440+1440)%1440,tip;
   var bh=bed/60;
   if(bh>=1.5&&bh<5){tip='<b>That is very late.</b> Even a full 8 hours will land you in the middle of the day. Try to move bedtime earlier tomorrow, by 15 minutes at a time.'}
-  else if(w8>510&&w8<=720){tip='<b>Heads up:</b> this wakes you after 8:30, so the morning will be a rush. For a calm morning, be asleep by <b>12:30 AM</b> and wake at <b>8:30 AM</b>.'}
+  else if(w8>480&&w8<=720){tip='<b>Heads up:</b> this wakes you after 8:00, so the morning will be a rush. For a calm morning, be asleep by <b>12:30 AM</b> and wake at <b>8:00 AM</b>.'}
   else if(w8>720&&w8<1080){tip='<b>This is a daytime wake-up.</b> Your body clock likes a steady wake time, so try not to drift too far from your normal morning.'}
   else{tip=''}
   $('tip').innerHTML=tip;
-  var rows=[[5,'Closest to 8 hours',1,''],[6,'Longer rest',0,''],[4,'Minimum, only if you must',0,'low']],o='';
+  var rows=[[5,'Your 7.5 hours',1,''],[6,'Longer rest',0,''],[4,'Minimum, only if you must',0,'low']],o='';
   rows.forEach(function(r){
     var n=r[0],m=n*90;
     o+='<div class="cyc '+(r[2]?'best ':'')+r[3]+'"><div class="l"><b>'+n+' cycles'+(r[2]?'<em>easiest</em>':'')+'</b>'+dur(m)+' of sleep</div><div class="r">'+fmt(bed+m)+'</div></div>';
