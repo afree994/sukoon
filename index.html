@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1633">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sukoon">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Sukoon – Sleep Planner</title>
+<meta name="claude:search" content="Sukoon is a calm, dark-blue night-themed sleep planner. Enter the time you are going to sleep and it shows the best wake-up time for 8 hours of sleep, plus easier wake-up times at the end of 90-minute sleep cycles, with short coaching tips. Looks like a polished mobile app.">
+<style>
+:root{--ink:#e9eefc;--mute:#8e9bc4;--gold:#e8c987;--line:rgba(160,180,255,.14);--card:rgba(255,255,255,.045)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,#1b2a5a 0%,#0d1633 45%,#070b1d 100%) fixed;color:var(--ink);font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(22px,env(safe-area-inset-top)) 18px 40px;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap">
+</head>
+<body>
+<style>
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#cfd9ff;opacity:.55}
+.app{position:relative;z-index:1;max-width:420px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:30px;height:30px}
+.brand b{font-size:24px;font-weight:600;letter-spacing:.3px}
+.top small{color:var(--mute);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.lbl{color:var(--mute);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;backdrop-filter:blur(8px)}
+.pickrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wheels{position:relative;display:flex;gap:6px;justify-content:center;flex:1}
+.wheels::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px;border-radius:14px;background:rgba(232,201,135,.1);border:1px solid rgba(232,201,135,.3);pointer-events:none}
+.wheels::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(13,22,51,.9) 0%,rgba(13,22,51,0) 32%,rgba(13,22,51,0) 68%,rgba(13,22,51,.9) 100%);border-radius:14px}
+.col{height:132px;width:76px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;position:relative;z-index:1}
+.col::-webkit-scrollbar{display:none}
+.col div{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:26px;font-weight:400;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.col div.sp{pointer-events:none;scroll-snap-align:none}
+.col.ap{width:70px}.col.ap div{font-size:20px;color:var(--gold)}
+.sep{align-self:center;font-size:26px;color:var(--mute);position:relative;z-index:2;margin:0 -2px}
+.now{flex:none;border:1px solid var(--line);background:rgba(232,201,135,.1);color:var(--gold);padding:9px 14px;border-radius:99px;font-size:13px;font-weight:500;cursor:pointer}
+.fm{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto 0;border:1px solid var(--line);background:var(--card);color:var(--mute);padding:10px 16px;border-radius:99px;font:500 14px "Manrope",system-ui,sans-serif;cursor:pointer}
+.fm i{width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;transition:background .2s}
+.fm i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#cfd9ff;transition:transform .2s}
+.fm.on{color:var(--gold);border-color:rgba(232,201,135,.45);background:rgba(232,201,135,.08)}
+.fm.on i{background:var(--gold)}
+.fm.on i::after{transform:translateX(14px);background:#1a1a2e}
+.ex{margin-top:12px!important;color:var(--gold)!important;font-size:13px!important}
+.ex:empty{display:none}
+.hero{margin-top:18px;text-align:center;padding:30px 18px 26px;border-radius:26px;border:1px solid rgba(232,201,135,.28);background:linear-gradient(180deg,rgba(232,201,135,.1),rgba(232,201,135,.03))}
+.hero .lbl{color:var(--gold);margin-bottom:6px}
+.hero .t{font-size:68px;font-weight:300;line-height:1.05;margin:2px 0 6px;color:#fff;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.hero .t span{font-size:24px;margin-left:8px;color:var(--gold);font-weight:500;letter-spacing:0}
+.hero p{margin:0;color:var(--mute);font-size:14px}
+.tip{margin-top:14px;font-size:14px;line-height:1.55;color:#c9d3f3;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.tip b{color:var(--gold);font-weight:600}
+.tip:empty{display:none}
+.sec{margin-top:26px}
+.cyc{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.cyc.best{border-color:rgba(232,201,135,.45)}
+.cyc .l{font-size:13px;color:var(--mute);line-height:1.45}
+.cyc .l b{display:block;color:var(--ink);font-size:15px;font-weight:500}
+.cyc .r{font-size:26px;font-weight:500;font-variant-numeric:tabular-nums}
+.cyc.low{opacity:.6}
+.cyc em{font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);color:#1a1a2e;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle;font-weight:600}
+details{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--ink);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--gold)}
+details[open] summary::after{content:"–"}
+details p{font-size:14px;line-height:1.6;color:#c0cbee;margin:10px 0 0}
+.foot{margin-top:26px;text-align:center;color:#5d6a94;font-size:12px}
+</style>
+<div class="stars" id="stars"></div>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M21 4.5A12 12 0 1 0 27.5 21 10 10 0 0 1 21 4.5Z" fill="#e8c987"/><circle cx="25" cy="8" r="1.4" fill="#e8c987"/><circle cx="28" cy="13" r=".9" fill="#e8c987"/></svg>
+      <b>Sukoon</b>
+    </div>
+    <small>Sleep planner</small>
+  </div>
+
+  <p class="lbl">I'm going to sleep at</p>
+  <div class="pick">
+    <div class="pickrow">
+      <div class="wheels">
+        <div class="col" id="ch" aria-label="Hour"></div>
+        <div class="sep">:</div>
+        <div class="col" id="cm" aria-label="Minute"></div>
+        <div class="col ap" id="ca" aria-label="AM or PM"></div>
+      </div>
+      <button class="now" id="now" type="button">Now</button>
+    </div>
+  </div>
+
+  <button class="fm" id="fm" type="button" aria-pressed="false"><svg viewBox="0 0 32 32" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21 4.5A12 12 0 1 0 27.5 21 10 10 0 0 1 21 4.5Z"/></svg>Fajr mode <i></i></button>
+
+  <div class="hero">
+    <p class="lbl" id="hl">Wake up at</p>
+    <div class="t" id="w8">--</div>
+    <p id="hs">for a full 8 hours of sleep</p>
+    <p class="ex" id="ex"></p>
+  </div>
+
+  <div class="tip" id="tip"></div>
+
+  <div class="sec">
+    <p class="lbl" id="cl">Or wake at the end of a cycle</p>
+    <div id="cyc"></div>
+  </div>
+
+  <details>
+    <summary>How sleep cycles work</summary>
+    <p>Your night is made of cycles of about 90 minutes: light sleep, deep sleep, then dreaming (REM). If your alarm lands at the end of a cycle, you come up from light sleep and wake easier. If it lands in the middle of deep sleep, you feel heavy and foggy, even with enough hours.</p>
+    <p>Five cycles is 7.5 hours and six is 9 hours. Aim for 8 hours when you can, but if the time is close to a cycle end, take the cycle time. Try to keep your wake-up time steady every day, because a steady wake-up time is what makes waking for Fajr possible.</p>
+  </details>
+
+  <p class="foot">A guide for healthy adults, not medical advice.</p>
+</div>
+<script>
+(function(){
+  var s=document.getElementById('stars'),h='';
+  for(var i=0;i<46;i++){var x=Math.random()*100,y=Math.random()*100,z=Math.random()<.2?3:2;h+='<i style="left:'+x+'%;top:'+y+'%;width:'+z+'px;height:'+z+'px;opacity:'+(.25+Math.random()*.5).toFixed(2)+'"></i>'}
+  s.innerHTML=h;
+})();
+var $=function(i){return document.getElementById(i)};
+function pad(n){return n<10?'0'+n:''+n}
+function parts(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mm=m%60;return{t:(h%12||12)+':'+pad(mm),ap:h>=12?'PM':'AM'}}
+function fmt(m){var p=parts(m);return p.t+' '+p.ap}
+function dur(m){var h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')}
+function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes()}
+var H=44,cols={h:$('ch'),m:$('cm'),a:$('ca')};
+function fill(el,items){el.innerHTML='<div class="sp"></div>'+items.map(function(t,i){return '<div data-i="'+i+'">'+t+'</div>'}).join('')+'<div class="sp"></div>'}
+var hrs=[],mins=[];for(var i=1;i<=12;i++)hrs.push(i);for(i=0;i<60;i++)mins.push(pad(i));
+fill(cols.h,hrs);fill(cols.m,mins);fill(cols.a,['AM','PM']);
+function idx(el,max){var i=Math.round(el.scrollTop/H);return Math.max(0,Math.min(max,i))}
+function getBed(){var h=idx(cols.h,11)+1,m=idx(cols.m,59),pm=idx(cols.a,1);return ((h%12)+(pm?12:0))*60+m}
+function setBed(mins){
+  var h24=Math.floor(mins/60),m=mins%60,pm=h24>=12?1:0,h12=h24%12||12;
+  cols.h.scrollTop=(h12-1)*H;cols.m.scrollTop=m*H;cols.a.scrollTop=pm*H;
+}
+Object.keys(cols).forEach(function(k){
+  var el=cols[k],t;
+  el.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(render,60)});
+  el.addEventListener('click',function(e){var d=e.target;if(d.dataset&&d.dataset.i!==undefined)el.scrollTo({top:(+d.dataset.i)*H,behavior:'smooth'})});
+});
+var DUB={lat:25.2048,lon:55.2708,tz:4,ang:18.2},fm=false;
+try{fm=localStorage.getItem('sukoon_fm')==='1'}catch(e){}
+function rad(d){return d*Math.PI/180}
+function fajrFor(y,m,d){
+  var jd=Date.UTC(y,m,d,8)/86400000+2440587.5,D=jd-2451545;
+  var g=rad((357.529+0.98560028*D)%360),q=(280.459+0.98564736*D)%360;
+  var L=rad((q+1.915*Math.sin(g)+0.020*Math.sin(2*g))%360),e=rad(23.439-0.00000036*D);
+  var RA=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))*180/Math.PI/15;RA=((RA%24)+24)%24;
+  var eqt=q/15-RA;if(eqt>12)eqt-=24;if(eqt<-12)eqt+=24;
+  var dec=Math.asin(Math.sin(e)*Math.sin(L));
+  var noon=12+DUB.tz-DUB.lon/15-eqt,lat=rad(DUB.lat);
+  var c=(-Math.sin(rad(DUB.ang))-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec));
+  return Math.round((noon-Math.acos(c)*180/Math.PI/15)*60);
+}
+function nextFajr(){
+  var n=new Date(Date.now()+DUB.tz*3600000),y=n.getUTCFullYear(),m=n.getUTCMonth(),d=n.getUTCDate();
+  var now=n.getUTCHours()*60+n.getUTCMinutes(),f=fajrFor(y,m,d);
+  if(now>=f){var t=new Date(Date.UTC(y,m,d+1));f=fajrFor(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate())}
+  return f;
+}
+function renderFajr(bed){
+  var f=nextFajr(),s5=parts(f-450);
+  $('hl').textContent='Be asleep by';
+  $('w8').innerHTML=s5.t+'<span>'+s5.ap+'</span>';
+  $('hs').textContent='for 5 cycles before Fajr at '+fmt(f);
+  var got=((f-bed)%1440+1440)%1440;
+  $('ex').textContent=got<=720?'If you sleep at '+fmt(bed)+', you get '+dur(got)+' before Fajr.':'';
+  $('tip').innerHTML='';
+  $('cl').textContent='Be asleep by, for each cycle count';
+  var o='';
+  [[5,1],[6,0]].forEach(function(r){var m=r[0]*90;
+    o+='<div class="cyc '+(r[1]?'best':'')+'"><div class="l"><b>'+r[0]+' cycles'+(r[1]?'<em>easiest</em>':'')+'</b>'+dur(m)+' of sleep</div><div class="r">'+fmt(f-m)+'</div></div>';});
+  $('cyc').innerHTML=o;
+}
+function render(){
+  var bed=getBed();
+  $('fm').classList.toggle('on',fm);$('fm').setAttribute('aria-pressed',fm);
+  if(fm){renderFajr(bed);return}
+  $('hl').textContent='Wake up at';$('hs').textContent='for a full 8 hours of sleep';$('cl').textContent='Or wake at the end of a cycle';$('ex').textContent='';
+  var w=parts(bed+480);
+  $('w8').innerHTML=w.t+'<span>'+w.ap+'</span>';
+  var w8=((bed+480)%1440+1440)%1440,tip;
+  var bh=bed/60;
+  if(bh>=1.5&&bh<5){tip='<b>That is very late.</b> Even a full 8 hours will land you in the middle of the day. Try to move bedtime earlier tomorrow, by 15 minutes at a time.'}
+  else if(w8>510&&w8<=720){tip='<b>Heads up:</b> this wakes you after 8:30, so the morning will be a rush. For a calm morning, be asleep by <b>12:30 AM</b> and wake at <b>8:30 AM</b>.'}
+  else if(w8>720&&w8<1080){tip='<b>This is a daytime wake-up.</b> Your body clock likes a steady wake time, so try not to drift too far from your normal morning.'}
+  else{tip=''}
+  $('tip').innerHTML=tip;
+  var rows=[[5,'Closest to 8 hours',1,''],[6,'Longer rest',0,''],[4,'Minimum, only if you must',0,'low']],o='';
+  rows.forEach(function(r){
+    var n=r[0],m=n*90;
+    o+='<div class="cyc '+(r[2]?'best ':'')+r[3]+'"><div class="l"><b>'+n+' cycles'+(r[2]?'<em>easiest</em>':'')+'</b>'+dur(m)+' of sleep</div><div class="r">'+fmt(bed+m)+'</div></div>';
+  });
+  $('cyc').innerHTML=o;
+}
+$('fm').addEventListener('click',function(){fm=!fm;try{localStorage.setItem('sukoon_fm',fm?'1':'0')}catch(e){}render()});
+$('now').addEventListener('click',function(){setBed(nowMin());setTimeout(render,80)});
+setBed(nowMin());
+setTimeout(render,50);
+</script>
+</body>
+</html>
